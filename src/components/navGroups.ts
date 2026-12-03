@@ -1,4 +1,4 @@
-import { Building2, Calculator, CheckSquare, FileText, GraduationCap, LayoutDashboard, Megaphone, MessageCircle, MessageSquarePlus, TrendingUp, UserRound, UsersRound } from "lucide-react";
+import { Building2, Calculator, CalendarDays, CheckSquare, FileText, GraduationCap, LayoutDashboard, Megaphone, MessageCircle, MessageSquarePlus, TrendingUp, UserRound, UsersRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { FranquiaRole } from "@/contexts/AuthContext";
 
@@ -9,7 +9,7 @@ export type NavItem = { to: string; label: string; icon: LucideIcon };
 export type NavSecao = { titulo: string; itens: NavItem[] };
 export type NavGrupo = { titulo: string; secoes: NavSecao[] };
 
-export const rotaFranqueadora = (path: string) => ["/rede", "/unidades", "/expansao", "/social-franqueadora", "/sugestoes", "/whatsapp"].includes(path);
+export const rotaFranqueadora = (path: string) => ["/rede", "/unidades", "/expansao", "/social-franqueadora", "/sugestoes", "/whatsapp", "/eventos"].includes(path);
 
 export const itensDoGrupo = (grupo: NavGrupo): NavItem[] => grupo.secoes.flatMap((secao) => secao.itens);
 
@@ -47,7 +47,10 @@ export function navGroups(role: FranquiaRole, unidadeNome?: string | null): NavG
         { to: "/expansao", label: "Venda de franquias", icon: TrendingUp },
         { to: "/whatsapp", label: "WhatsApp da rede", icon: MessageCircle },
       ] },
-      { titulo: "Marketing", itens: [{ to: "/social-franqueadora", label: "Social mídia central", icon: Megaphone }] },
+      { titulo: "Marketing", itens: [
+        { to: "/social-franqueadora", label: "Social mídia central", icon: Megaphone },
+        { to: "/eventos", label: "Eventos e masterclasses", icon: CalendarDays },
+      ] },
       { titulo: "Equipe", itens: [{ to: "/sugestoes", label: "Sugestões da equipe", icon: MessageSquarePlus }] },
     ] },
     // O menu da unidade aparece SEMPRE. Antes ele só era montado depois que o

@@ -310,6 +310,107 @@ export type Database = {
           },
         ]
       }
+      franquia_evento_inscricoes: {
+        Row: {
+          created_at: string
+          dados_extras: Json
+          email: string | null
+          evento_id: string
+          fbclid: string | null
+          gclid: string | null
+          id: string
+          landing_path: string | null
+          nome: string
+          referrer_host: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+          whatsapp: string
+          whatsapp_digitos: string
+        }
+        Insert: {
+          created_at?: string
+          dados_extras?: Json
+          email?: string | null
+          evento_id: string
+          fbclid?: string | null
+          gclid?: string | null
+          id?: string
+          landing_path?: string | null
+          nome: string
+          referrer_host?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+          whatsapp: string
+          whatsapp_digitos: string
+        }
+        Update: {
+          created_at?: string
+          dados_extras?: Json
+          email?: string | null
+          evento_id?: string
+          fbclid?: string | null
+          gclid?: string | null
+          id?: string
+          landing_path?: string | null
+          nome?: string
+          referrer_host?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+          whatsapp?: string
+          whatsapp_digitos?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "franquia_evento_inscricoes_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: false
+            referencedRelation: "franquia_eventos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      franquia_eventos: {
+        Row: {
+          created_at: string
+          id: string
+          inicio: string
+          inscricoes_abertas: boolean
+          local: string | null
+          slug: string
+          titulo: string
+          whatsapp_grupo_url: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          inicio: string
+          inscricoes_abertas?: boolean
+          local?: string | null
+          slug: string
+          titulo: string
+          whatsapp_grupo_url?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          inicio?: string
+          inscricoes_abertas?: boolean
+          local?: string | null
+          slug?: string
+          titulo?: string
+          whatsapp_grupo_url?: string | null
+        }
+        Relationships: []
+      }
       franquia_expansao_campanhas: {
         Row: {
           cliques: number
