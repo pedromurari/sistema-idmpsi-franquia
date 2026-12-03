@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { validarCaptura } from "./validacao.ts";
+import { enviarLeadCapi } from "./meta.ts";
 
 const origens = (Deno.env.get("CAPTURA_ALLOWED_ORIGINS") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 const rateSecret = Deno.env.get("CAPTURA_RATE_SECRET");
@@ -20,9 +21,11 @@ Deno.serve(async (req) => {
   if (!req.headers.get("content-type")?.startsWith("application/json")) return resposta(415, "Envie JSON.");
   let entrada: ReturnType<typeof validarCaptura>;
   try {
-    if (Number(req.headers.get("content-length") ?? 0) > 4096) return resposta(413, "Envio muito grande.");
+    // O corpo cresceu com os campos de rastreamento (event_id, fbp, fbc,
+    // event_source_url), então o teto subiu de 4096 para 8192.
+    if (Number(req.headers.get("content-length") ?? 0) > 8192) return resposta(413, "Envio muito grande.");
     const corpo = await req.text();
-    if (corpo.length > 4096) return resposta(413, "Envio muito grande.");
+    if (corpo.length > 8192) return resposta(413, "Envio muito grande.");
     entrada = validarCaptura(JSON.parse(corpo));
   } catch (erro) {
     return resposta(400, erro instanceof Error ? erro.message : "Dados inválidos.");
@@ -50,11 +53,25 @@ Deno.serve(async (req) => {
     utm_content: entrada.utmContent, utm_term: entrada.utmTerm, fbclid: entrada.fbclid, gclid: entrada.gclid,
     referrer_host: entrada.referrerHost, landing_path: entrada.landingPath,
     dados_extras: { consentimento_contato_em: new Date().toISOString(), versao_consentimento: "2026-10",
-      ...(entrada.motivacao ? { motivacao: entrada.motivacao } : {}) },
+      ...(entrada.motivacao ? { motivacao: entrada.motivacao } : {}),
+      // Guardado pra poder auditar dedup depois: se o Events Manager mostrar
+      // conversão dobrada, é por aqui que se confere qual event_id foi mandado.
+      ...(entrada.eventId ? { meta_event_id: entrada.eventId } : {}) },
   });
   if (error) {
     console.error("Falha ao registrar interesse de franquia", error.code);
     return resposta(503, "Não foi possível enviar agora. Tente mais tarde.");
+  }
+  // Lead já está salvo. O CAPI roda depois e nunca lança -- rastreamento que
+  // falha não pode custar um lead nem travar a resposta pro visitante.
+  if (entrada.eventId) {
+    await enviarLeadCapi({
+      eventId: entrada.eventId, eventSourceUrl: entrada.eventSourceUrl,
+      email: entrada.email, whatsapp: entrada.whatsapp,
+      cidade: entrada.cidade, estado: entrada.estado,
+      fbp: entrada.fbp, fbc: entrada.fbc,
+      ip, userAgent: req.headers.get("user-agent") ?? "",
+    });
   }
   return resposta(201, "Recebemos seu interesse. Nossa equipe entrará em contato.");
 });

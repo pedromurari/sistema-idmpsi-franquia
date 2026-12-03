@@ -14,6 +14,10 @@ export interface CapturaValida {
   gclid: string | null;
   referrerHost: string | null;
   landingPath: string | null;
+  eventId: string | null;
+  eventSourceUrl: string | null;
+  fbp: string | null;
+  fbc: string | null;
 }
 
 export function validarCaptura(valor: unknown): CapturaValida {
@@ -27,9 +31,9 @@ export function validarCaptura(valor: unknown): CapturaValida {
     return limpo;
   };
   // Igual a `texto`, mas corta em vez de rejeitar -- usado só pra atribuição
-  // de campanha (UTM/fbclid/referrer). Esses valores vêm da URL, não de
-  // digitação, e um lead real não pode se perder por causa de um parâmetro
-  // de rastreio malformado ou longo demais.
+  // de campanha (UTM/fbclid/referrer) e pros campos de rastreamento do Meta.
+  // Esses valores vêm da URL ou de cookie, não de digitação, e um lead real
+  // não pode se perder por causa de um parâmetro de rastreio malformado.
   const textoOpcional = (chave: string, maximo: number) => {
     const valor = entrada[chave];
     if (valor !== undefined && valor !== null && typeof valor !== "string") return "";
@@ -65,10 +69,21 @@ export function validarCaptura(valor: unknown): CapturaValida {
   const gclid = textoOpcional("gclid", 255);
   const referrerHost = textoOpcional("referrerHost", 255);
   const landingPath = textoOpcional("landingPath", 255);
+  // Rastreamento Meta. O `eventId` é o que deduplica pixel e CAPI, então é
+  // restrito ao formato que a gente mesmo gera (UUID ou "lead-<ts>-<rand>"):
+  // valor estranho aqui não quebra nada, mas também não serve pra nada, e
+  // ignorar é melhor que mandar lixo pro Meta.
+  const eventIdBruto = textoOpcional("eventId", 64);
+  const eventId = /^[A-Za-z0-9._-]{8,64}$/.test(eventIdBruto) ? eventIdBruto : "";
+  const eventSourceUrl = textoOpcional("eventSourceUrl", 500);
+  const fbp = textoOpcional("fbp", 255);
+  const fbc = textoOpcional("fbc", 255);
   return {
     nome, whatsapp: whatsapp || null, email: email || null, cidade: cidade || null, estado: estado || null, motivacao: motivacao || null,
     utmSource: utmSource || null, utmMedium: utmMedium || null, utmCampaign: utmCampaign || null,
     utmContent: utmContent || null, utmTerm: utmTerm || null, fbclid: fbclid || null, gclid: gclid || null,
     referrerHost: referrerHost || null, landingPath: landingPath || null,
+    eventId: eventId || null, eventSourceUrl: eventSourceUrl || null,
+    fbp: fbp || null, fbc: fbc || null,
   };
 }
