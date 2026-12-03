@@ -35,6 +35,13 @@ export function ViewAsProvider({ children }: { children: ReactNode }) {
   // escopo de uma sessão anterior pra outra pessoa.
   useEffect(() => { setViewAsId(null); }, [user?.id]);
 
+  // Rede com uma unidade só: exigir "escolha uma unidade" pra escolher a única
+  // que existe é um beco sem saída -- foi o que fez o franqueador novo reportar
+  // que "as abas não estão abrindo" (Marcos, 2026-11-18). Abre direto.
+  useEffect(() => {
+    if (viewAsId === null && unidades.length === 1) setViewAsId(unidades[0].id);
+  }, [unidades, viewAsId]);
+
   const franquiaEfetiva = user?.role === 'franqueado' ? user.franquiaId : viewAsId;
 
   return (

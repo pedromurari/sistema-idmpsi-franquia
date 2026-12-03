@@ -50,6 +50,11 @@ export function navGroups(role: FranquiaRole, unidadeNome?: string | null): NavG
       { titulo: "Marketing", itens: [{ to: "/social-franqueadora", label: "Social mídia central", icon: Megaphone }] },
       { titulo: "Equipe", itens: [{ to: "/sugestoes", label: "Sugestões da equipe", icon: MessageSquarePlus }] },
     ] },
-    ...(unidadeNome ? [{ titulo: `Unidade: ${unidadeNome}`, secoes: unidade }] : []),
+    // O menu da unidade aparece SEMPRE. Antes ele só era montado depois que o
+    // franqueador escolhia uma unidade -- quem entrava pela primeira vez via
+    // seis itens de catorze e concluía, com razão, que "os menus não estão
+    // aparecendo" (Marcos, 2026-11-18). Sem unidade escolhida, clicar leva ao
+    // seletor em <RequerUnidade>, que abre a área escolhida na hora.
+    { titulo: unidadeNome ? `Unidade: ${unidadeNome}` : "Unidade", secoes: unidade },
   ];
 }
