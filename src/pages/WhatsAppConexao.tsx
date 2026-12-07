@@ -47,15 +47,32 @@ export default function WhatsAppConexao() {
     await consultar("conectar");
     setAcionando(false);
     // Enquanto espera o celular escanear, confere sozinho a cada 4s até conectar.
+    // O WhatsApp troca o QR a cada ~20-40s: um código que ficou parado na tela
+    // vira "Não foi possível conectar o dispositivo" no celular (foi o que
+    // aconteceu com o Marcos em 07/12). Por isso o código é renovado sozinho a
+    // cada 20s, e a espera para em 4 minutos para não ficar gerando código à toa.
     if (pollRef.current) clearInterval(pollRef.current);
+    const inicio = Date.now();
+    let ultimoQr = Date.now();
     pollRef.current = setInterval(async () => {
-      const { data } = await supabase.functions.invoke<{ estado: Estado; qrcode: string | null }>("franquia-whatsapp-status", { body: { acao: "status" } });
+      if (Date.now() - inicio > 4 * 60 * 1000) {
+        if (pollRef.current) clearInterval(pollRef.current);
+        setQrcode(null);
+        return;
+      }
+      const renovar = Date.now() - ultimoQr >= 20_000;
+      const { data } = await supabase.functions.invoke<{ estado: Estado; qrcode: string | null }>("franquia-whatsapp-status", { body: { acao: renovar ? "conectar" : "status" } });
       if (!data) return;
       setEstado(data.estado);
       if (data.estado === "open") {
         if (pollRef.current) clearInterval(pollRef.current);
         setQrcode(null);
         toast.success("WhatsApp conectado.");
+        return;
+      }
+      if (renovar && data.qrcode) {
+        ultimoQr = Date.now();
+        setQrcode(data.qrcode);
       }
     }, 4000);
   }
@@ -93,7 +110,8 @@ export default function WhatsAppConexao() {
               <>
                 <img src={qrcode} alt="QR code para conectar o WhatsApp" className="w-56 h-56 rounded-md border" />
                 <p className="text-xs text-muted-foreground">
-                  No celular: WhatsApp → Configurações → Aparelhos conectados → Conectar um aparelho. O código expira em pouco tempo.
+                  No celular do número da rede: WhatsApp → Configurações → Aparelhos conectados → Conectar um aparelho, e aponte para esta tela.
+                  O código se renova sozinho; não funciona por foto ou print.
                 </p>
                 <Button variant="outline" size="sm" disabled={acionando} onClick={() => void handleConectar()}>
                   {acionando ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <RefreshCw className="h-4 w-4 mr-2" />}
